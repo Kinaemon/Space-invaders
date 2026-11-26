@@ -9,17 +9,34 @@ private:
     char symbol;
 
 public:
-    virtual ~GameObject() = 0;
-    GameObject(int pos_x, int pos_y, char symbol);
+    virtual ~GameObject() = default;
+    GameObject(int pos_x, int pos_y, char symbol): 
+    pos_x(pos_x), pos_y(pos_y), symbol(symbol){}
 
-    int getX() const;
-    int getY() const;
-    char getSymbol() const;
-    bool isAlive() const;
+    int getX() const{
+        return pos_x;
+    }
+    int getY() const{
+        return pos_y;
+    }
+    char getSymbol() const{
+        return symbol;
+    }
+    bool isAlive() const{
+        return alive;
+    }
 
-    void destroy();
-    void move(int dx, int dy);
-    bool isColliding(const GameObject& other) const;
+    void destroy(){
+        alive = false;
+    }
+    void move(int dx, int dy){
+        pos_x += dx;
+        pos_y += dy;
+    }
+
+    bool isColliding(const GameObject& other) const{
+        return (other.pos_x == pos_x && other.pos_y == pos_y);
+    }
 
     virtual void update(){};
 };
@@ -30,7 +47,9 @@ private:
 
 public:
     Player(int pos_x, int pos_y) : GameObject(pos_x, pos_y, 'A'){};
-    int get_hp() const;
+    int get_hp() const{
+        return health;
+    }
 };
 
 class Enemy : public GameObject{
@@ -39,14 +58,18 @@ private:
 
 public:
     Enemy(int pos_x, int pos_y) : GameObject(pos_x, pos_y, 'W'){};
-    int get_hp() const;
+    int get_hp() const{
+        return health;
+    }
     
-    void update() override;
+    void update() override {};
 };
 
 class Bullet : public GameObject{
 public:
-    Bullet(int pos_x, int pos_y) : GameObject(pos_x, pos_y, '\|'){};
+    Bullet(int pos_x, int pos_y) : GameObject(pos_x, pos_y, '|'){};
 
-    void update() override;
+    void update() override {
+        move(0, -1);
+    };
 };

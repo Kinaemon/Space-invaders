@@ -13,6 +13,9 @@ private:
     std::vector<Bullet> bullets;
 
     void checkCollision();
+
+    double bulletSumDt;
+    static constexpr double bulletMoveDt = 0.1;
 public:
     World(int width, int height):
         width(width),
@@ -24,7 +27,7 @@ public:
 
     void playerMove(int dx);
     void playerShoot();
-    void update();
+    void update(double dt);
     void removeDestroyedObj();
     bool spawnWave(int rows, int cols, int spacingX, int spacingY);
 

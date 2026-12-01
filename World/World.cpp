@@ -27,16 +27,24 @@ void World::removeDestroyedObj(){
     std::erase_if(enemies, lambda);
 }
 
-void World::update(){
-    for (auto& bullet : bullets){
-        bullet.update();
-        int Y = bullet.getY();
-        if (Y < 0 || Y >= height)
-            bullet.destroy();
+void World::update(double dt){
+    bulletSumDt += dt;
+    while (bulletMoveDt <= bulletSumDt){
+        for (auto& bullet : bullets){
+            bullet.update();
+            int Y = bullet.getY();
+            if (Y < 0 || Y >= height)
+                bullet.destroy();
+        }
+        for(auto& enemy : enemies){
+            enemy.update();
+        }
+        checkCollision();
+        player.update();
+        removeDestroyedObj();
+        
+        bulletSumDt -= bulletMoveDt;
     }
-    checkCollision();
-    player.update();
-    removeDestroyedObj();
 }
 
 bool World::spawnWave(int rows, int cols, int spacingX, int spacingY){

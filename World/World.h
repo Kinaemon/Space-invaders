@@ -39,6 +39,8 @@ public:
     void update(double dt);
     void removeDestroyedObj();
     bool spawnWave(int rows, int cols, int spacingX, int spacingY);
+    bool victory() const;
+    bool defeat() const;
 
     const Player& getPlayer() const;
     const std::vector<Bullet>& getBullets() const;

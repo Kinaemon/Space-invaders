@@ -78,6 +78,18 @@ void World::updatePlayer(double dt){
     player.update();
 }
 
+bool World::victory() const{
+    return enemies.empty();
+}
+
+bool World::defeat() const{
+    for (const auto& enemy : enemies){
+        if (enemy.getY() >= player.getY())
+            return true;
+    }
+    return false;
+}
+
 void World::update(double dt){
     checkCollision();
     removeDestroyedObj();

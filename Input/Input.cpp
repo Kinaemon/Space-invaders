@@ -12,6 +12,8 @@ Action Input::getAction(){
             return Action::Shoot;
         case 'q':
             return Action::Quit;
+        case 'p':
+            return Action::Pause;
         default:
             return Action::None;
     }

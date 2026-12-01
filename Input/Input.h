@@ -5,6 +5,7 @@ enum class Action{
     MoveLeft,
     MoveRight,
     Shoot,
+    Pause,
     Quit
 };
 

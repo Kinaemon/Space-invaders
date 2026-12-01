@@ -4,23 +4,32 @@
 
 Game::Game():
     world(renderer.getWidth(), renderer.getHeight()),
-    running(false){}
+    state(GameState::QUIT){}
 
 void Game::processInput(){
     Action act = Input::getAction();
 
     switch(act){
+        case Action::Quit:
+            state = GameState::QUIT;
+            break;
+        case Action::Pause:
+            if (state == GameState::PLAYING)
+                state = GameState::PAUSED;
+            else if (state == GameState::PAUSED)
+                state = GameState::PLAYING;
+            break;
         case Action::MoveLeft:
-            world.playerMove(-1);
+            if (state == GameState::PLAYING)
+                world.playerMove(-1);
             break;
         case Action::MoveRight:
-            world.playerMove(1);
+            if (state == GameState::PLAYING)
+                world.playerMove(1);
             break;
         case Action::Shoot:
-            world.playerShoot();
-            break;
-        case Action::Quit:
-            running = false;
+            if (state == GameState::PLAYING)
+                world.playerShoot();
             break;
         default: break;
     }
@@ -42,28 +51,29 @@ void Game::render(){
 
 void Game::run(){   
     if (world.spawnWave(3, 5, 3, 2)){
-        running = true;
+        state = GameState::PLAYING;
     }   
     std::chrono::time_point prev_time = std::chrono::steady_clock::now();
 
-    while (running){
+    while (state != GameState::QUIT){
         std::chrono::time_point cur_time = std::chrono::steady_clock::now();
         double dt = std::chrono::duration<double>(cur_time - prev_time).count();
         prev_time = cur_time;
 
         processInput();
 
-        if (!running)
+        if (state == GameState::QUIT)
             break;
         
-        world.update(dt);
-        render();
-
-        std::this_thread::sleep_for(std::chrono::milliseconds(20));
-        
-        if (world.getEnemies().empty()){
-            running = false;
-            break;
+        if (state == GameState::PLAYING){
+            world.update(dt);
+            if (world.victory())
+                state = GameState::VICTORY;
+            if (world.defeat())
+                state = GameState::DEFEAT;
         }
+
+        render();
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
 }

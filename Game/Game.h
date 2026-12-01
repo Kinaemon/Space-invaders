@@ -3,11 +3,20 @@
 #include "Input.h"
 #include "Renderer.h"
 
+enum class GameState{
+    PLAYING,
+    PAUSED,
+    VICTORY,
+    DEFEAT,
+    QUIT
+};
+
+
 class Game{
 private:
     Renderer renderer;
     World world;
-    bool running;
+    GameState state;
 
     void render();
     void processInput();

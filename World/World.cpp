@@ -43,14 +43,39 @@ void World::updateBullets(double dt){
     }
 }
 
+bool World::canMoveEnemies() const{
+    for (const auto& enemy : enemies){
+        int enemyNextX = enemy.getX() + enemyDirection;
+        if (enemyNextX >= getWidth() || enemyNextX < 0)
+            return false;
+    }
+    return true;
+}
+
+void World::updateEnemies(double dt){
+    enemySumDt += dt;
+    while (enemyMoveDt <= enemySumDt){
+        int dx = enemyDirection;
+        int dy = 0;
+        if (canMoveEnemies() == false){
+            enemyDirection *= -1;
+            dx = 0;
+            dy = 1;
+        }
+        for (auto& enemy : enemies)
+                enemy.move(dx, dy);
+        checkCollision();
+        removeDestroyedObj();
+        enemySumDt -= enemyMoveDt;
+    }
+}
+
 void World::update(double dt){
     checkCollision();
     removeDestroyedObj();
     updateBullets(dt);
     player.update();
-    for(auto& enemy : enemies){
-            enemy.update();
-    }
+    updateEnemies(dt);
     checkCollision();
     removeDestroyedObj();
 }

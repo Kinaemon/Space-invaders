@@ -15,11 +15,12 @@ private:
     void checkCollision();
     void updateBullets(double dt);
     void updateEnemies(double dt);
+    bool canMoveEnemies() const;
 
-    double bulletSumDt;
-    double enemySumDt;
-    int enemyDirection;
-    static constexpr double enemyMMoveDt = 0.5;
+    double bulletSumDt = 0.0;
+    double enemySumDt = 0.0;
+    int enemyDirection = 1;
+    static constexpr double enemyMoveDt = 0.5;
     static constexpr double bulletMoveDt = 0.1;
 public:
     World(int width, int height):

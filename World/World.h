@@ -13,8 +13,13 @@ private:
     std::vector<Bullet> bullets;
 
     void checkCollision();
+    void updateBullets(double dt);
+    void updateEnemies(double dt);
 
     double bulletSumDt;
+    double enemySumDt;
+    int enemyDirection;
+    static constexpr double enemyMMoveDt = 0.5;
     static constexpr double bulletMoveDt = 0.1;
 public:
     World(int width, int height):

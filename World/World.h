@@ -15,11 +15,14 @@ private:
     void checkCollision();
     void updateBullets(double dt);
     void updateEnemies(double dt);
+    void updatePlayer(double dt);
     bool canMoveEnemies() const;
 
     double bulletSumDt = 0.0;
+    double playerShootSumDt = playerShootDt;
     double enemySumDt = 0.0;
     int enemyDirection = 1;
+    static constexpr double playerShootDt = 0.2;
     static constexpr double enemyMoveDt = 0.5;
     static constexpr double bulletMoveDt = 0.1;
 public:

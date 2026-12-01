@@ -15,7 +15,10 @@ void World::playerMove(int dx){
 }
 
 void World::playerShoot(){
-    bullets.emplace_back(player.getX(), player.getY() - 1);
+    if(playerShootDt <= playerShootSumDt){
+        playerShootSumDt = 0;
+        bullets.emplace_back(player.getX(), player.getY() - 1);
+    }
 }
 
 void World::removeDestroyedObj(){
@@ -70,11 +73,16 @@ void World::updateEnemies(double dt){
     }
 }
 
+void World::updatePlayer(double dt){
+    playerShootSumDt += dt;
+    player.update();
+}
+
 void World::update(double dt){
     checkCollision();
     removeDestroyedObj();
     updateBullets(dt);
-    player.update();
+    updatePlayer(dt);
     updateEnemies(dt);
     checkCollision();
     removeDestroyedObj();

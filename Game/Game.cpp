@@ -40,17 +40,27 @@ void Game::render(){
     renderer.display();
 }
 
-void Game::run(){
+void Game::run(){   
     if (world.spawnWave(3, 5, 3, 2)){
         running = true;
-    }    
+    }   
+    std::chrono::time_point prev_time = std::chrono::steady_clock::now();
+
     while (running){
+        std::chrono::time_point cur_time = std::chrono::steady_clock::now();
+        double dt = std::chrono::duration<double>(cur_time - prev_time).count();
+        prev_time = cur_time;
+
         processInput();
+
         if (!running)
             break;
-        world.update();
+        
+        world.update(dt);
         render();
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        
         if (world.getEnemies().empty()){
             running = false;
             break;

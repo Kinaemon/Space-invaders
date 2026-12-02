@@ -17,7 +17,7 @@ private:
 public:
     virtual ~GameObject() = default;
     GameObject(int pos_x, int pos_y, char symbol, Team team): 
-    pos_x(pos_x), pos_y(pos_y), symbol(symbol), team(team){}
+        pos_x(pos_x), pos_y(pos_y), symbol(symbol), team(team){}
 
     int getX() const{
         return pos_x;
@@ -50,37 +50,55 @@ public:
     virtual void update(){};
 };
 
-class Player : public GameObject{
+class Ship : public GameObject{
 private:
-    int health = 100;
-
+    int hp;
+    int attackDamage;
 public:
-    Player(int pos_x, int pos_y) : GameObject(pos_x, pos_y, 'A', Team::PLAYER){};
-    int get_hp() const{
-        return health;
+    Ship(int pos_x, int pos_y, char symbol, Team team, int hp, int attackDamage):
+        GameObject(pos_x, pos_y, symbol, team), hp(hp), attackDamage(attackDamage){};
+
+    int getHp() const{
+        return hp;
+    }
+    int getDamage() const{
+        return attackDamage;
+    }
+    void takeDamage(int damage) {
+        hp -= damage;
+        if (hp <= 0){
+            destroy();
+        }
     }
 };
 
-class Enemy : public GameObject{
-private:
-    int health = 10;
-
+class Player : public Ship{
 public:
-    Enemy(int pos_x, int pos_y) : GameObject(pos_x, pos_y, 'W', Team::ENEMY){};
-    int get_hp() const{
-        return health;
-    }
+    Player(int pos_x, int pos_y, int hp) :
+        Ship(pos_x, pos_y, 'A', Team::PLAYER, hp, 20){};
+};
+
+class Enemy : public Ship{
+public:
+    Enemy(int pos_x, int pos_y, int hp) :
+        Ship(pos_x, pos_y, 'W', Team::ENEMY, hp, 20){};
     
     void update() override {};
 };
 
 class Bullet : public GameObject{
+private:
+    int damage;
 public:
-    Bullet(int pos_x, int pos_y, Team team) : GameObject(pos_x, pos_y, '|', team){};
+    Bullet(int pos_x, int pos_y, Team team, int damage) :
+        GameObject(pos_x, pos_y, '|', team), damage(damage){};
 
     void update() override {
         if (getTeam() == Team::PLAYER)
             move(0, -1);
         else move(0, 1);
     };
+    int getDamage() const{
+        return damage;
+    }
 };

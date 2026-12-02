@@ -6,7 +6,8 @@ enum class Action{
     MoveRight,
     Shoot,
     Pause,
-    Quit
+    Quit,
+    Restart
 };
 
 class Input{

@@ -14,6 +14,8 @@ Action Input::getAction(){
             return Action::Quit;
         case 'p':
             return Action::Pause;
+        case 'r':
+            return Action::Restart;
         default:
             return Action::None;
     }

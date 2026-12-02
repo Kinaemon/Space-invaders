@@ -32,6 +32,10 @@ void Game::processInput(){
             if (state == GameState::PLAYING)
                 world.playerShoot();
             break;
+        case Action::Restart:
+            if (state == GameState::VICTORY || state == GameState::DEFEAT || state == GameState::ERROR)
+                startNewGame();
+            break;
         default: break;
     }
 }
@@ -47,12 +51,19 @@ void Game::renderState(){
             break;
         case GameState::VICTORY:
             renderer.drawCentered(world.getHeight() / 2 + HUD_HEIGHT, "VICTORY! CONGRATULATE!");
+            renderer.drawCentered(world.getHeight() / 2 + HUD_HEIGHT + 1, "Press q to Quit");
+            renderer.drawCentered(world.getHeight() / 2 + HUD_HEIGHT + 2, "Press r to Restart");
             break;
         case GameState::DEFEAT:
             renderer.drawCentered(world.getHeight() / 2 + HUD_HEIGHT, "GAME OVER :(");
+            renderer.drawCentered(world.getHeight() / 2 + HUD_HEIGHT + 1, "Press q to Quit");
+            renderer.drawCentered(world.getHeight() / 2 + HUD_HEIGHT + 2, "Press r to Restart");
             break;
         case GameState::ERROR:
             renderer.drawCentered(world.getHeight() / 2 + HUD_HEIGHT, "NOT ENOUGH PLACE :(");
+            renderer.drawCentered(world.getHeight() / 2 + HUD_HEIGHT + 1, "Press q to Quit");
+            renderer.drawCentered(world.getHeight() / 2 + HUD_HEIGHT + 2, "Press r to Restart");
+            break;
         default: break;
     }
 
@@ -84,10 +95,19 @@ void Game::renderHUD(){
     renderer.draw(0, 1, std::string(renderer.getWidth(), '-'));
 }
 
-void Game::run(){   
+void Game::startNewGame(){
+    world = World(renderer.getWidth(), renderer.getHeight() - HUD_HEIGHT);
+    curWave = 1;
+    difficulty = 1;
     if (world.spawnWave(createWaveConfig(difficulty))){
         state = GameState::PLAYING;
-    }   
+    } else{
+        state = GameState::ERROR;
+    }
+}
+
+void Game::run(){
+    startNewGame();
     std::chrono::time_point prev_time = std::chrono::steady_clock::now();
 
     while (state != GameState::QUIT){
@@ -126,17 +146,16 @@ WaveConfig Game::createWaveConfig(int difficulty){
     return config;
 }
 
-bool Game::startNextWave(){
+void Game::startNextWave(){
     if (curWave >= MAX_WAVES){
         state = GameState::VICTORY;
-        return false;
+        return;
     }
     int nextDifficulty = difficulty + 1;
     if (!world.spawnWave(createWaveConfig(nextDifficulty))){
         state = GameState::ERROR;
-        return false;
+        return;
     }
     ++curWave;
-    difficulty = nextDifficulty;
-    return true;            
+    difficulty = nextDifficulty;            
 }

@@ -30,8 +30,9 @@ private:
     void renderObject(const GameObject& obj);
     void renderState();
     void renderHUD();
-    bool startNextWave();
+    void startNextWave();
     WaveConfig createWaveConfig(int difficulty);
+    void startNewGame();
 public:
     Game();
     void run();

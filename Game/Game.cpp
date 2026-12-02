@@ -1,6 +1,7 @@
 #include "Game.h"
 #include <thread>
 #include <chrono>
+#include <string>
 
 Game::Game():
     world(renderer.getWidth(), renderer.getHeight()),
@@ -39,6 +40,22 @@ void Game::renderObject(const GameObject& obj){
     renderer.draw(obj.getX(), obj.getY(), obj.getSymbol());
 }
 
+void Game::renderState(){
+    switch (state){
+        case GameState::PAUSED:
+            renderer.draw((world.getWidth() - 6) / 2, world.getHeight() / 2, "PAUSED");
+            break;
+        case GameState::VICTORY:
+            renderer.draw((world.getWidth() - 8) / 2, world.getHeight() / 2, "VICTORY!");
+            break;
+        case GameState::DEFEAT:
+            renderer.draw((world.getWidth() - 9) / 2, world.getHeight() / 2, "DEFEAT :(");
+            break;
+        default: break;
+    }
+
+}
+
 void Game::render(){
     renderer.clear();
     renderObject(world.getPlayer());
@@ -46,6 +63,7 @@ void Game::render(){
         renderObject(bullet);
     for (const auto& enemy : world.getEnemies())
         renderObject(enemy);
+    renderState();
     renderer.display();
 }
 

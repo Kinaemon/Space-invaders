@@ -1,5 +1,6 @@
 #pragma once
 #include <ncurses.h>
+#include <string>
 
 class Renderer{
 public:
@@ -26,6 +27,9 @@ public:
     }
     void draw(int x, int y, char symbol){
         mvaddch(y, x, symbol);
+    }
+    void draw(int x, int y, const std::string& text){
+        mvaddstr(y, x, text.c_str());
     }
     void clear(){
         erase();

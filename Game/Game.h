@@ -21,6 +21,7 @@ private:
     void render();
     void processInput();
     void renderObject(const GameObject& obj);
+    void renderState();
 public:
     Game();
     void run();

@@ -74,7 +74,7 @@ void Game::renderHUD(){
     renderer.draw(4, 0, std::to_string(world.getPlayer().getHp()));
     renderer.draw(8, 0, "ENEMIES:");
     renderer.draw(17, 0, std::to_string(world.getEnemies().size()));
-    renderer.draw(0, 1, std::string(renderer.getHeight(), '-'));
+    renderer.draw(0, 1, std::string(renderer.getWidth(), '-'));
 }
 
 void Game::run(){   

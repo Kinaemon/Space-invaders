@@ -1,4 +1,9 @@
-#pragma once 
+#pragma once
+
+enum class Team{
+    PLAYER,
+    ENEMY
+};
 
 
 class GameObject{
@@ -7,11 +12,12 @@ private:
     int pos_y;
     bool alive = true;
     char symbol;
+    Team team;
 
 public:
     virtual ~GameObject() = default;
-    GameObject(int pos_x, int pos_y, char symbol): 
-    pos_x(pos_x), pos_y(pos_y), symbol(symbol){}
+    GameObject(int pos_x, int pos_y, char symbol, Team team): 
+    pos_x(pos_x), pos_y(pos_y), symbol(symbol), team(team){}
 
     int getX() const{
         return pos_x;
@@ -21,6 +27,9 @@ public:
     }
     char getSymbol() const{
         return symbol;
+    }
+    Team getTeam() const{
+        return team;
     }
     bool isAlive() const{
         return alive;
@@ -46,7 +55,7 @@ private:
     int health = 100;
 
 public:
-    Player(int pos_x, int pos_y) : GameObject(pos_x, pos_y, 'A'){};
+    Player(int pos_x, int pos_y) : GameObject(pos_x, pos_y, 'A', Team::PLAYER){};
     int get_hp() const{
         return health;
     }
@@ -57,7 +66,7 @@ private:
     int health = 10;
 
 public:
-    Enemy(int pos_x, int pos_y) : GameObject(pos_x, pos_y, 'W'){};
+    Enemy(int pos_x, int pos_y) : GameObject(pos_x, pos_y, 'W', Team::ENEMY){};
     int get_hp() const{
         return health;
     }
@@ -67,9 +76,11 @@ public:
 
 class Bullet : public GameObject{
 public:
-    Bullet(int pos_x, int pos_y) : GameObject(pos_x, pos_y, '|'){};
+    Bullet(int pos_x, int pos_y, Team team) : GameObject(pos_x, pos_y, '|', team){};
 
     void update() override {
-        move(0, -1);
+        if (getTeam() == Team::PLAYER)
+            move(0, -1);
+        else move(0, 1);
     };
 };

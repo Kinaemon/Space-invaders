@@ -17,7 +17,7 @@ void World::playerMove(int dx){
 void World::playerShoot(){
     if(playerShootDt <= playerShootSumDt){
         playerShootSumDt = 0;
-        bullets.emplace_back(player.getX(), player.getY() - 1);
+        bullets.emplace_back(player.getX(), player.getY() - 1, Team::PLAYER);
     }
 }
 
@@ -55,9 +55,19 @@ bool World::canMoveEnemies() const{
     return true;
 }
 
-void World::updateEnemies(double dt){
-    enemySumDt += dt;
-    while (enemyMoveDt <= enemySumDt){
+void World::enemyShoot(){
+    if (enemies.empty())
+        return;
+    std::uniform_int_distribution<size_t> distribution(0, enemies.size() - 1);
+    size_t index = distribution(generator);
+    const auto& enemy = enemies[index];
+    if (enemy.getY() + 1 < height)
+        bullets.emplace_back(enemy.getX(), enemy.getY() + 1, Team::ENEMY);
+}
+
+void World::updateEnemyMove(double dt){
+    enemyMoveSumDt += dt;
+    while (enemyMoveDt <= enemyMoveSumDt){
         int dx = enemyDirection;
         int dy = 0;
         if (canMoveEnemies() == false){
@@ -69,8 +79,23 @@ void World::updateEnemies(double dt){
                 enemy.move(dx, dy);
         checkCollision();
         removeDestroyedObj();
-        enemySumDt -= enemyMoveDt;
+        enemyMoveSumDt -= enemyMoveDt;
     }
+}
+
+void World::updateEnemyShoot(double dt){
+    enemyShootSumDt += dt;
+    while (enemyShootDt <= enemyShootSumDt){
+        enemyShoot();
+        checkCollision();
+        removeDestroyedObj();
+        enemyShootSumDt -= enemyShootDt;
+    }
+}
+
+void World::updateEnemies(double dt){
+    updateEnemyMove(dt);
+    updateEnemyShoot(dt);
 }
 
 void World::updatePlayer(double dt){
@@ -83,6 +108,8 @@ bool World::victory() const{
 }
 
 bool World::defeat() const{
+    if (!player.isAlive())
+        return true;
     for (const auto& enemy : enemies){
         if (enemy.getY() >= player.getY())
             return true;
@@ -126,12 +153,17 @@ void World::checkCollision(){
     for (auto& bullet : bullets){
         if (!bullet.isAlive())
             continue;
-        for (auto& enemy: enemies){
-            if (enemy.isAlive() && bullet.isColliding(enemy)){
-                bullet.destroy();
-                enemy.destroy();
-                break;
+        if (bullet.getTeam() == Team::PLAYER){
+            for (auto& enemy: enemies){
+                if (enemy.isAlive() && bullet.isColliding(enemy)){
+                    bullet.destroy();
+                    enemy.destroy();
+                    break;
+                }
             }
+        } else if (player.isAlive() && bullet.isColliding(player)){
+            bullet.destroy();
+            player.destroy();
         }
     }
 }

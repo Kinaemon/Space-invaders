@@ -58,7 +58,8 @@ void Game::renderState(){
 
 void Game::render(){
     renderer.clear();
-    renderObject(world.getPlayer());
+    if (world.getPlayer().isAlive())
+        renderObject(world.getPlayer());
     for (const auto& bullet : world.getBullets())
         renderObject(bullet);
     for (const auto& enemy : world.getEnemies())

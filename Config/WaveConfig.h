@@ -7,6 +7,6 @@ struct WaveConfig{
     int cols;
     int enemyHp;
     int enemyDamage;
-    int enemyMoveDt;
-    int enemyShootDt;
+    double enemyMoveDt;
+    double enemyShootDt;
 };

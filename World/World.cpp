@@ -1,4 +1,5 @@
 #include "World.h"
+#include "WaveConfig.h"
 
 int World::getWidth() const{
     return width;
@@ -6,6 +7,10 @@ int World::getWidth() const{
 
 int World::getHeight() const{
     return height;
+}
+
+int World::getScore() const{
+    return score;
 }
 
 void World::playerMove(int dx){
@@ -67,7 +72,7 @@ void World::enemyShoot(){
 
 void World::updateEnemyMove(double dt){
     enemyMoveSumDt += dt;
-    while (enemyMoveDt <= enemyMoveSumDt){
+    while (waveConfig.enemyMoveDt <= enemyMoveSumDt){
         int dx = enemyDirection;
         int dy = 0;
         if (canMoveEnemies() == false){
@@ -79,17 +84,17 @@ void World::updateEnemyMove(double dt){
                 enemy.move(dx, dy);
         checkCollision();
         removeDestroyedObj();
-        enemyMoveSumDt -= enemyMoveDt;
+        enemyMoveSumDt -= waveConfig.enemyMoveDt;
     }
 }
 
 void World::updateEnemyShoot(double dt){
     enemyShootSumDt += dt;
-    while (enemyShootDt <= enemyShootSumDt){
+    while (waveConfig.enemyShootDt <= enemyShootSumDt){
         enemyShoot();
         checkCollision();
         removeDestroyedObj();
-        enemyShootSumDt -= enemyShootDt;
+        enemyShootSumDt -= waveConfig.enemyShootDt;
     }
 }
 
@@ -103,7 +108,7 @@ void World::updatePlayer(double dt){
     player.update();
 }
 
-bool World::victory() const{
+bool World::waveCleared() const{
     return enemies.empty();
 }
 
@@ -127,25 +132,35 @@ void World::update(double dt){
     removeDestroyedObj();
 }
 
-bool World::spawnWave(int rows, int cols, int spacingX, int spacingY){
+bool World::spawnWave(const WaveConfig& config){
     int constexpr startY = 1;
-    if (rows <= 0 || cols <= 0 || spacingX <= 0 || spacingY <= 0)
+    if (config.rows <= 0 || config.cols <= 0 || config.spacingX <= 0 || config.spacingY <= 0)
         return false;
     
-    if ((cols - 1) * spacingX + 1 > width || startY + spacingY * (rows - 1) >= height / 2)
+    if ((config.cols - 1) * config.spacingX + 1 > width || startY + config.spacingY * (config.rows - 1) >= height / 2)
         return false;
     
     if (!enemies.empty())
         return false;
     
-    int startX = (width - ((cols - 1) * spacingX + 1)) / 2;
-    for (int i = 0; i < rows; ++i){
-        for (int j = 0; j < cols; ++j){
-            int x = startX + j * spacingX;
-            int y = startY + i * spacingY;
-            enemies.emplace_back(x, y, 10, 20);
+    if (config.enemyDamage <= 0 || config.enemyHp <= 0 || config.enemyMoveDt <= 0 || config.enemyShootDt <= 0)
+        return false;
+
+    int startX = (width - ((config.cols - 1) * config.spacingX + 1)) / 2;
+    for (int i = 0; i < config.rows; ++i){
+        for (int j = 0; j < config.cols; ++j){
+            int x = startX + j * config.spacingX;
+            int y = startY + i * config.spacingY;
+            enemies.emplace_back(x, y, config.enemyHp, config.enemyDamage);
         }
     }
+    waveConfig = config;
+    bullets.clear();
+    bulletSumDt = 0.0;
+    playerShootSumDt = playerShootDt;
+    enemyMoveSumDt = 0.0;
+    enemyShootSumDt = 0.0;
+    enemyDirection = 1;
     return true;
 }
 
@@ -158,6 +173,8 @@ void World::checkCollision(){
                 if (enemy.isAlive() && bullet.isColliding(enemy)){
                     bullet.destroy();
                     enemy.takeDamage(bullet.getDamage());
+                    if (!enemy.isAlive())
+                        score += ENEMY_REWARD;
                     break;
                 }
             }

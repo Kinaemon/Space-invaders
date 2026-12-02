@@ -43,14 +43,16 @@ void Game::renderObject(const GameObject& obj){
 void Game::renderState(){
     switch (state){
         case GameState::PAUSED:
-            renderer.drawCentered((world.getHeight() - HUD_HEIGHT) / 2, "PAUSED");
+            renderer.drawCentered(world.getHeight() / 2 + HUD_HEIGHT, "PAUSED");
             break;
         case GameState::VICTORY:
-            renderer.drawCentered((world.getHeight() - HUD_HEIGHT) / 2, "VICTORY! CONGRATULATE!");
+            renderer.drawCentered(world.getHeight() / 2 + HUD_HEIGHT, "VICTORY! CONGRATULATE!");
             break;
         case GameState::DEFEAT:
-            renderer.drawCentered((world.getHeight() - HUD_HEIGHT) / 2, "GAME OVER :(");
+            renderer.drawCentered(world.getHeight() / 2 + HUD_HEIGHT, "GAME OVER :(");
             break;
+        case GameState::ERROR:
+            renderer.drawCentered(world.getHeight() / 2 + HUD_HEIGHT, "NOT ENOUGH PLACE :(");
         default: break;
     }
 
@@ -70,15 +72,20 @@ void Game::render(){
 }
 
 void Game::renderHUD(){
-    renderer.draw(0, 0, "HP:");
-    renderer.draw(4, 0, std::to_string(std::max(0, world.getPlayer().getHp())));
-    renderer.draw(8, 0, "ENEMIES:");
-    renderer.draw(17, 0, std::to_string(world.getEnemies().size()));
+    std::string out = "HP: " 
+        + std::to_string(std::max(0, world.getPlayer().getHp()))
+        + " ENEMIES: "
+        + std::to_string(world.getEnemies().size())
+        + " SCORE: "
+        + std::to_string(world.getScore())
+        + " WAVE: "
+        + std::to_string(curWave);
+    renderer.draw(0, 0, out);
     renderer.draw(0, 1, std::string(renderer.getWidth(), '-'));
 }
 
 void Game::run(){   
-    if (world.spawnWave(3, 5, 3, 2)){
+    if (world.spawnWave(createWaveConfig(difficulty))){
         state = GameState::PLAYING;
     }   
     std::chrono::time_point prev_time = std::chrono::steady_clock::now();
@@ -95,13 +102,41 @@ void Game::run(){
         
         if (state == GameState::PLAYING){
             world.update(dt);
-            if (world.victory())
-                state = GameState::VICTORY;
             if (world.defeat())
                 state = GameState::DEFEAT;
+            else if (world.waveCleared())
+                startNextWave();
         }
 
         render();
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
+}
+
+WaveConfig Game::createWaveConfig(int difficulty){
+    WaveConfig config{};
+    config.spacingX = 3;
+    config.spacingY = 2;
+    config.rows = 3 + (difficulty - 1) / 2;
+    config.cols = 5 + (difficulty - 1) / 2;
+    config.enemyHp = 10 * difficulty;
+    config.enemyDamage = 20 + 5 * (difficulty - 1);
+    config.enemyMoveDt = 0.5 - 0.05 * (difficulty - 1);
+    config.enemyShootDt = 0.8 - 0.1 * (difficulty - 1);
+    return config;
+}
+
+bool Game::startNextWave(){
+    if (curWave >= MAX_WAVES){
+        state = GameState::VICTORY;
+        return false;
+    }
+    int nextDifficulty = difficulty + 1;
+    if (!world.spawnWave(createWaveConfig(nextDifficulty))){
+        state = GameState::ERROR;
+        return false;
+    }
+    ++curWave;
+    difficulty = nextDifficulty;
+    return true;            
 }

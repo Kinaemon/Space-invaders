@@ -143,7 +143,7 @@ bool World::spawnWave(int rows, int cols, int spacingX, int spacingY){
         for (int j = 0; j < cols; ++j){
             int x = startX + j * spacingX;
             int y = startY + i * spacingY;
-            enemies.emplace_back(x, y);
+            enemies.emplace_back(x, y, 10);
         }
     }
     return true;

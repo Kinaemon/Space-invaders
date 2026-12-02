@@ -36,7 +36,7 @@ public:
     World(int width, int height):
         width(width),
         height(height),
-        player(Player(width / 2, height - 1)){}
+        player(Player(width / 2, height - 1, 100)){}
 
     int getWidth() const;
     int getHeight() const;

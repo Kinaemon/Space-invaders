@@ -25,6 +25,10 @@ public:
     int getHeight()const{
         return LINES;
     }
+    void drawCentered(int y, const std::string& text){
+        int x = (getWidth() - text.size()) / 2;
+        draw(x, y, text);
+    }
     void draw(int x, int y, char symbol){
         mvaddch(y, x, symbol);
     }

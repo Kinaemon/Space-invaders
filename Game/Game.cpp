@@ -43,13 +43,13 @@ void Game::renderObject(const GameObject& obj){
 void Game::renderState(){
     switch (state){
         case GameState::PAUSED:
-            renderer.draw((world.getWidth() - 6) / 2, world.getHeight() / 2, "PAUSED");
+            renderer.drawCentered(world.getHeight() / 2, "PAUSED");
             break;
         case GameState::VICTORY:
-            renderer.draw((world.getWidth() - 8) / 2, world.getHeight() / 2, "VICTORY!");
+            renderer.drawCentered(world.getHeight() / 2, "VICTORY! CONGRATULATE!");
             break;
         case GameState::DEFEAT:
-            renderer.draw((world.getWidth() - 9) / 2, world.getHeight() / 2, "DEFEAT :(");
+            renderer.drawCentered(world.getHeight() / 2, "GAME OVER :(");
             break;
         default: break;
     }

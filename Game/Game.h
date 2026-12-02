@@ -14,6 +14,8 @@ enum class GameState{
 
 class Game{
 private:
+    static constexpr int HUD_HEIGHT = 2;
+
     Renderer renderer;
     World world;
     GameState state;
@@ -22,6 +24,7 @@ private:
     void processInput();
     void renderObject(const GameObject& obj);
     void renderState();
+    void renderHUD();
 public:
     Game();
     void run();

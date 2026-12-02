@@ -65,6 +65,8 @@ public:
         return attackDamage;
     }
     void takeDamage(int damage) {
+        if (damage <= 0 || !isAlive())
+            return;
         hp -= damage;
         if (hp <= 0){
             destroy();
@@ -74,14 +76,14 @@ public:
 
 class Player : public Ship{
 public:
-    Player(int pos_x, int pos_y, int hp) :
-        Ship(pos_x, pos_y, 'A', Team::PLAYER, hp, 20){};
+    Player(int pos_x, int pos_y, int hp, int damage) :
+        Ship(pos_x, pos_y, 'A', Team::PLAYER, hp, damage){};
 };
 
 class Enemy : public Ship{
 public:
-    Enemy(int pos_x, int pos_y, int hp) :
-        Ship(pos_x, pos_y, 'W', Team::ENEMY, hp, 20){};
+    Enemy(int pos_x, int pos_y, int hp, int damage) :
+        Ship(pos_x, pos_y, 'W', Team::ENEMY, hp, damage){};
     
     void update() override {};
 };

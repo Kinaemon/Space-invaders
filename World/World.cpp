@@ -17,7 +17,7 @@ void World::playerMove(int dx){
 void World::playerShoot(){
     if(playerShootDt <= playerShootSumDt){
         playerShootSumDt = 0;
-        bullets.emplace_back(player.getX(), player.getY() - 1, Team::PLAYER);
+        bullets.emplace_back(player.getX(), player.getY() - 1, Team::PLAYER, player.getDamage());
     }
 }
 
@@ -62,7 +62,7 @@ void World::enemyShoot(){
     size_t index = distribution(generator);
     const auto& enemy = enemies[index];
     if (enemy.getY() + 1 < height)
-        bullets.emplace_back(enemy.getX(), enemy.getY() + 1, Team::ENEMY);
+        bullets.emplace_back(enemy.getX(), enemy.getY() + 1, Team::ENEMY, enemy.getDamage());
 }
 
 void World::updateEnemyMove(double dt){
@@ -143,7 +143,7 @@ bool World::spawnWave(int rows, int cols, int spacingX, int spacingY){
         for (int j = 0; j < cols; ++j){
             int x = startX + j * spacingX;
             int y = startY + i * spacingY;
-            enemies.emplace_back(x, y, 10);
+            enemies.emplace_back(x, y, 10, 20);
         }
     }
     return true;
@@ -157,13 +157,13 @@ void World::checkCollision(){
             for (auto& enemy: enemies){
                 if (enemy.isAlive() && bullet.isColliding(enemy)){
                     bullet.destroy();
-                    enemy.destroy();
+                    enemy.takeDamage(bullet.getDamage());
                     break;
                 }
             }
         } else if (player.isAlive() && bullet.isColliding(player)){
             bullet.destroy();
-            player.destroy();
+            player.takeDamage(bullet.getDamage());
         }
     }
 }

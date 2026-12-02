@@ -4,7 +4,7 @@
 #include <string>
 
 Game::Game():
-    world(renderer.getWidth(), renderer.getHeight()),
+    world(renderer.getWidth(), renderer.getHeight() - HUD_HEIGHT),
     state(GameState::QUIT){}
 
 void Game::processInput(){
@@ -37,7 +37,7 @@ void Game::processInput(){
 }
 
 void Game::renderObject(const GameObject& obj){
-    renderer.draw(obj.getX(), obj.getY(), obj.getSymbol());
+    renderer.draw(obj.getX(), obj.getY() + HUD_HEIGHT, obj.getSymbol());
 }
 
 void Game::renderState(){
@@ -58,6 +58,7 @@ void Game::renderState(){
 
 void Game::render(){
     renderer.clear();
+    renderHUD();
     if (world.getPlayer().isAlive())
         renderObject(world.getPlayer());
     for (const auto& bullet : world.getBullets())
@@ -66,6 +67,14 @@ void Game::render(){
         renderObject(enemy);
     renderState();
     renderer.display();
+}
+
+void Game::renderHUD(){
+    renderer.draw(0, 0, "HP:");
+    renderer.draw(4, 0, std::to_string(world.getPlayer().getHp()));
+    renderer.draw(8, 0, "ENEMIES:");
+    renderer.draw(17, 0, std::to_string(world.getEnemies().size()));
+    renderer.draw(0, 1, std::string(renderer.getHeight(), '-'));
 }
 
 void Game::run(){   

@@ -1,15 +1,13 @@
 COMPILER = g++
 
 CXX_FLAGS = -std=c++20 -Wall -Wextra -Werror \
-            -IGraphics -IGame -IInput -IObjects -IWorld
+            -IGraphics -IGame -IInput -IObjects -IWorld -IConfig
 
 LIBS = -lncurses -pthread
 
 SOURCES =   src/main.cpp \
-            Graphics/Renderer.cpp \
             Game/Game.cpp \
             Input/Input.cpp \
-            Objects/GameObject.cpp \
             World/World.cpp
 
 HEADERS = $(wildcard Graphics/*.h Game/*.h Input/*.h Objects/*.h World/*.h)

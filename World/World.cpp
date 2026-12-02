@@ -1,38 +1,25 @@
 #include "World.h"
 #include "WaveConfig.h"
 
-int World::getWidth() const{
-    return width;
-}
-
-int World::getHeight() const{
-    return height;
-}
-
-int World::getScore() const{
-    return score;
-}
-
-void World::playerMove(int dx){
-    int X = player.getX() + dx;
-    if (X < getWidth() && X >= 0)
-        player.move(dx, 0);
-}
-
-void World::playerShoot(){
-    if(playerShootDt <= playerShootSumDt){
-        playerShootSumDt = 0;
-        bullets.emplace_back(player.getX(), player.getY() - 1, Team::PLAYER, player.getDamage());
+void World::checkCollision(){
+    for (auto& bullet : bullets){
+        if (!bullet.isAlive())
+            continue;
+        if (bullet.getTeam() == Team::PLAYER){
+            for (auto& enemy: enemies){
+                if (enemy.isAlive() && bullet.isColliding(enemy)){
+                    bullet.destroy();
+                    enemy.takeDamage(bullet.getDamage());
+                    if (!enemy.isAlive())
+                        score += ENEMY_REWARD;
+                    break;
+                }
+            }
+        } else if (player.isAlive() && bullet.isColliding(player)){
+            bullet.destroy();
+            player.takeDamage(bullet.getDamage());
+        }
     }
-}
-
-void World::removeDestroyedObj(){
-    auto lambda = [](const auto& arg){
-        return !arg.isAlive();
-    };
-
-    std::erase_if(bullets, lambda);
-    std::erase_if(enemies, lambda);
 }
 
 void World::updateBullets(double dt){
@@ -49,6 +36,16 @@ void World::updateBullets(double dt){
         removeDestroyedObj();
         bulletSumDt -= bulletMoveDt;
     }
+}
+
+void World::updateEnemies(double dt){
+    updateEnemyMove(dt);
+    updateEnemyShoot(dt);
+}
+
+void World::updatePlayer(double dt){
+    playerShootSumDt += dt;
+    player.update();
 }
 
 bool World::canMoveEnemies() const{
@@ -98,28 +95,29 @@ void World::updateEnemyShoot(double dt){
     }
 }
 
-void World::updateEnemies(double dt){
-    updateEnemyMove(dt);
-    updateEnemyShoot(dt);
+int World::getWidth() const{
+    return width;
 }
 
-void World::updatePlayer(double dt){
-    playerShootSumDt += dt;
-    player.update();
+int World::getHeight() const{
+    return height;
 }
 
-bool World::waveCleared() const{
-    return enemies.empty();
+int World::getScore() const{
+    return score;
 }
 
-bool World::defeat() const{
-    if (!player.isAlive())
-        return true;
-    for (const auto& enemy : enemies){
-        if (enemy.getY() >= player.getY())
-            return true;
+void World::playerMove(int dx){
+    int X = player.getX() + dx;
+    if (X < getWidth() && X >= 0)
+        player.move(dx, 0);
+}
+
+void World::playerShoot(){
+    if(playerShootDt <= playerShootSumDt){
+        playerShootSumDt = 0;
+        bullets.emplace_back(player.getX(), player.getY() - 1, Team::PLAYER, player.getDamage());
     }
-    return false;
 }
 
 void World::update(double dt){
@@ -130,6 +128,15 @@ void World::update(double dt){
     updateEnemies(dt);
     checkCollision();
     removeDestroyedObj();
+}
+
+void World::removeDestroyedObj(){
+    auto lambda = [](const auto& arg){
+        return !arg.isAlive();
+    };
+
+    std::erase_if(bullets, lambda);
+    std::erase_if(enemies, lambda);
 }
 
 bool World::spawnWave(const WaveConfig& config){
@@ -164,25 +171,18 @@ bool World::spawnWave(const WaveConfig& config){
     return true;
 }
 
-void World::checkCollision(){
-    for (auto& bullet : bullets){
-        if (!bullet.isAlive())
-            continue;
-        if (bullet.getTeam() == Team::PLAYER){
-            for (auto& enemy: enemies){
-                if (enemy.isAlive() && bullet.isColliding(enemy)){
-                    bullet.destroy();
-                    enemy.takeDamage(bullet.getDamage());
-                    if (!enemy.isAlive())
-                        score += ENEMY_REWARD;
-                    break;
-                }
-            }
-        } else if (player.isAlive() && bullet.isColliding(player)){
-            bullet.destroy();
-            player.takeDamage(bullet.getDamage());
-        }
+bool World::waveCleared() const{
+    return enemies.empty();
+}
+
+bool World::defeat() const{
+    if (!player.isAlive())
+        return true;
+    for (const auto& enemy : enemies){
+        if (enemy.getY() >= player.getY())
+            return true;
     }
+    return false;
 }
 
 const Player& World::getPlayer() const{

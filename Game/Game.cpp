@@ -43,13 +43,13 @@ void Game::renderObject(const GameObject& obj){
 void Game::renderState(){
     switch (state){
         case GameState::PAUSED:
-            renderer.drawCentered(world.getHeight() / 2, "PAUSED");
+            renderer.drawCentered((world.getHeight() - HUD_HEIGHT) / 2, "PAUSED");
             break;
         case GameState::VICTORY:
-            renderer.drawCentered(world.getHeight() / 2, "VICTORY! CONGRATULATE!");
+            renderer.drawCentered((world.getHeight() - HUD_HEIGHT) / 2, "VICTORY! CONGRATULATE!");
             break;
         case GameState::DEFEAT:
-            renderer.drawCentered(world.getHeight() / 2, "GAME OVER :(");
+            renderer.drawCentered((world.getHeight() - HUD_HEIGHT) / 2, "GAME OVER :(");
             break;
         default: break;
     }
@@ -71,7 +71,7 @@ void Game::render(){
 
 void Game::renderHUD(){
     renderer.draw(0, 0, "HP:");
-    renderer.draw(4, 0, std::to_string(world.getPlayer().getHp()));
+    renderer.draw(4, 0, std::to_string(std::max(0, world.getPlayer().getHp())));
     renderer.draw(8, 0, "ENEMIES:");
     renderer.draw(17, 0, std::to_string(world.getEnemies().size()));
     renderer.draw(0, 1, std::string(renderer.getWidth(), '-'));
